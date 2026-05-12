@@ -4,15 +4,16 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from datetime import timedelta, datetime, timezone
+import time
 import uuid
-from jose import JWTError, jwt
+from jose import JWTError
 from config import settings
-from models import UserCreate, UserLogin, UserResponse, Token, TokenRefresh, UserUpdate, PasswordChange
+from models import UserCreate, UserResponse, Token, TokenRefresh, UserUpdate, PasswordChange
 from jwt_handler import verify_password, get_password_hash, create_access_token, create_refresh_token, verify_token, verify_refresh_token
 from token_blacklist import add_to_blacklist
 from exceptions import token_exception_handler, jwt_exception_handler, validation_exception_handler, TokenException
 from repository import user_repository
-from logger import log_request, log_error, log_auth_event, log_security_event
+from logger import log_request, log_auth_event, log_security_event
 
 app = FastAPI(title=settings.app_name)
 app_start_time = datetime.now(timezone.utc)
@@ -44,6 +45,7 @@ if settings.environment == "development":
     })
 
 def authenticate_user(username: str, password: str):
+    """Return the stored user when the supplied password matches."""
     user = user_repository.get_by_username(username)
     if not user:
         return False
@@ -52,6 +54,7 @@ def authenticate_user(username: str, password: str):
     return user
 
 async def get_current_user(token: str = Depends(oauth2_scheme)):
+    """Resolve the bearer token to a current user or raise a 401 response."""
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",
@@ -136,6 +139,7 @@ async def update_user_profile(
     user_update: UserUpdate,
     current_user: dict = Depends(get_current_user)
 ):
+    """Update the authenticated user's mutable profile fields."""
     update_data = {}
     if user_update.email is not None:
         existing_user = user_repository.get_by_email(user_update.email)
@@ -209,7 +213,6 @@ async def delete_current_user(
 
 @app.middleware("http")
 async def add_process_time_header(request: Request, call_next):
-    import time
     request_id = str(uuid.uuid4())
     request.state.request_id = request_id
     start_time = time.time()
@@ -294,4 +297,3 @@ async def support():
 @app.get("/")
 async def root():
     return {"message": settings.app_name, "docs": "/docs"}
-

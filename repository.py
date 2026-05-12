@@ -2,6 +2,8 @@ from typing import Optional, Dict, List
 from datetime import datetime, timezone
 
 class UserRepository:
+    """In-memory repository used by the learning API examples."""
+
     def __init__(self):
         self._users: Dict[str, dict] = {}
     
@@ -46,6 +48,7 @@ class UserRepository:
         return user
     
     def update_username(self, old_username: str, new_username: str) -> bool:
+        """Rename a user while preserving the stored profile data."""
         if old_username not in self._users or new_username in self._users:
             return False
         user_data = self._users.pop(old_username)
@@ -66,4 +69,3 @@ class UserRepository:
         return True
 
 user_repository = UserRepository()
-

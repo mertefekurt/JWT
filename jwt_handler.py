@@ -14,9 +14,11 @@ def get_password_hash(password: str) -> str:
     return pwd_context.hash(password)
 
 def _utcnow():
+    """Return a timezone-aware UTC timestamp for token claims."""
     return datetime.now(timezone.utc)
 
 def create_access_token(data: dict, expires_delta: timedelta = None) -> str:
+    """Create a signed access token with an expiration and token type claim."""
     to_encode = data.copy()
     if expires_delta:
         expire = _utcnow() + expires_delta
@@ -27,6 +29,7 @@ def create_access_token(data: dict, expires_delta: timedelta = None) -> str:
     return encoded_jwt
 
 def create_refresh_token(data: dict) -> str:
+    """Create a signed refresh token using the configured refresh lifetime."""
     to_encode = data.copy()
     expire = _utcnow() + timedelta(days=settings.refresh_token_expire_days)
     to_encode.update({"exp": expire, "type": "refresh"})
@@ -34,6 +37,7 @@ def create_refresh_token(data: dict) -> str:
     return encoded_jwt
 
 def verify_token(token: str, token_type: str = "access") -> TokenData:
+    """Decode and validate a token, including blacklist and token type checks."""
     if is_token_blacklisted(token):
         raise JWTError("Token has been revoked")
     try:
@@ -51,4 +55,3 @@ def verify_token(token: str, token_type: str = "access") -> TokenData:
 
 def verify_refresh_token(token: str) -> TokenData:
     return verify_token(token, token_type="refresh")
-

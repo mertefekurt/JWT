@@ -1,10 +1,10 @@
 # JWT
 
+JWT authentication service built with FastAPI.
+
 ![JWT cover](assets/readme-cover.svg)
 
-A FastAPI JWT authentication service with access tokens, refresh tokens, logout, profile updates, request logging, and account activity endpoints.
-
-## Run locally
+## Run
 
 ```bash
 git clone https://github.com/mertefekurt/JWT.git
@@ -15,24 +15,16 @@ python -m pip install -r requirements.txt
 uvicorn main:app --reload
 ```
 
-## Endpoints
+## Endpoint map
 
-- `POST /register`
-- `POST /login`
-- `POST /refresh`
-- `POST /logout`
-- `GET /users/me`
-- `PUT /users/me`
-- `POST /users/me/change-password`
-- `GET /users/me/activity`
+register, login, refresh, logout, profile read/update, password change, activity lookup, and account deletion.
 
-## Project map
+## Main files
 
 ```text
-main.py             API routes and middleware
-jwt_handler.py      token creation and verification
-token_blacklist.py  logout token tracking
-repository.py       in-memory user store
-models.py           request and response models
-logger.py           auth and request logging
+main.py             routes and middleware
+jwt_handler.py      token work
+token_blacklist.py  logout tracking
+repository.py       user store
+logger.py           auth/request logging
 ```
